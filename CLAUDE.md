@@ -31,16 +31,28 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+index.js                          SDK wiring only: src/app.js registers the handlers before connect()
+src/app.js                        refresh cycle (own minute timer, onPoll fallback), states, scene events,
+                                  energy calendar, "refresh" action, scene action, widget, lifecycle
+src/somenergia.js                 client of the Som Energia open data API (indexed and compensation prices)
+src/market.js                     known prices (merged hour by hour), refresh policy, snapshot
+src/prices.js                     pure computations: current/next slot, day summary, rank, cheapest window
+src/device.js                     the one device (external id "indexed") and its states
+src/calendar.js                   energy calendar `som-energia-indexed` (manifest energy_contracts)
+src/triggers.js                   scene events fired when an hour begins, and "tomorrow published"
+src/scenes.js                     scene action: cheapest run of N hours before a deadline
+src/widget.js                     "prices" dashboard widget (manifest `widgets`)
+src/ledger.js                     hours whose scene events are out, last announced day (/data/scene-events.json)
+src/time.js                       zone clock (Europe/Madrid, Atlantic/Canary), local dates, 2.0TD periods
+src/i18n.js                       feature names and every user-facing text, en/fr/de/es
+src/issues.js                     a repeated failure logged once, its recovery once
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+scripts/probe.mjs                 reads the real prices (run where the network allows)
+gladys-assistant-integration.json manifest: config, action, triggers, scene action, widget, energy_contracts
+docs/{en,fr,de,es}.md             user documentation, same sections (test/i18n.test.js)
+test/                             node --test, against the SDK's fake Gladys and a fake Som Energia API
+test/fixtures/somenergia/         real answers (8 December 2026): 2.0TD Península, compensation,
+                                  an empty Baleares curve, a 400
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -78,10 +90,40 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** exists in English, French, German and Spanish: action
+  messages, manifest texts, feature names, widget, and `docs/en.md`, `fr.md`,
+  `de.md`, `es.md`, kept in sync (see « Langues » below).
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
+
+# Som Energia : API et pièges propres à cette intégration
+
+- **API** (sans clé) : `GET https://api.somenergia.coop/data/indexed_prices?tariff=2.0TD&geo_zone=PENINSULA`
+  (tarifs `2.0TD`, `3.0TD`, `3.0TDVE`, `6.1TD`, `6.1TDVE` ; zones `PENINSULA`, `BALEARES`, `CANARIAS`) et
+  `GET .../data/compensation_indexed_prices?geo_zone=…` (prix de compensation des surplus). Aucun autre paramètre :
+  la réponse est toujours la fenêtre « J-15 → demain », `{ data: { first_date, last_date, curves: { price_euros_kwh
+| compensation_euros_kwh: [...], maturity: [...] } }, state: true }`, en €/kWh. Mauvais paramètre : 400
+  `{ state: false, error: { code, message } }`.
+- **Dates** : `first_date` (`2026-11-23 01:00:00`) est la **fin** de la première heure, en heure locale de la zone
+  (Europe/Madrid, Atlantic/Canary pour CANARIAS) ; la série est générée heure par heure **en UTC** jusqu'à
+  `last_date` (code de Som Energia : `openerp_som_addons/www_som/som_indexada_webforms_helpers.py`), donc 23 ou 25
+  valeurs les jours de changement d'heure. Une longueur qui ne colle pas aux dates est refusée en bloc.
+- **`null`** = heure pas encore publiée (demain avant l'après-midi). Le 08/12/2026, **Baléares et Canaries étaient
+  entièrement `null`** pour tous les tarifs (et la compensation) : statut « aucun prix pour aujourd'hui », action en
+  rouge. Des `null` en fin de journée ont aussi été vus : fusion heure par heure, une heure connue n'est jamais
+  effacée par un `null`.
+- Heure de publication de demain non documentée (rien à 10 h le 08/12) : relève toutes les 15 min dès 14 h (Madrid)
+  tant que demain manque, sinon à l'intervalle choisi (`refresh_interval`, 60 min par défaut). `maturity` toujours
+  `null` observé : ignoré.
+- Périodes 2.0TD seulement (fonctionnalités absentes en 3.0TD/6.1TD : changement de structure, « Mettre à jour »).
+  Le jour et les heures suivent l'horloge de la zone (Canaries : `Atlantic/Canary`), pas celle de Madrid.
+- **Contrat d'énergie** : calendrier `som-energia-indexed` (`thirty_minutes`, EUR, Europe/Madrid), chaque heure
+  envoyée en deux demi-heures ; modèle `rules` `som-energia-indexed` (`price_from_calendar` + repli
+  `{{input:fallback_price}}` + `fixed` mensuel `{{input:fixed_monthly}}`). Le calendrier porte le tarif et la zone
+  de la configuration. Clés figées une fois publiées.
+- La compensation est lue au mieux : son échec ne touche ni le statut ni les prix (une ligne de log, une au retour).
+- Fixtures : la fausse API (`test/helpers/world.js`) découpe la vraie réponse selon l'horloge du test ; `fill`
+  fournit des prix **synthétiques** pour les jours de changement d'heure (pas de données réelles à ces dates).
 
 ---
 

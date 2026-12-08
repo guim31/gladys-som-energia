@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "UNEXPECTED_VALUE",
+    "data": [{ "tariff": "enum" }],
+    "message": "'FOO' is not one of ['2.0TD', '3.0TD', '3.0TDVE', '6.1TD', '6.1TDVE']"
+  },
+  "state": false,
+  "status": "ONLINE"
+}
