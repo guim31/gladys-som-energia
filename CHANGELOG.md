@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
 ### Added
 
 - The Som Energia device: the hourly price of the indexed tariff (current and next
@@ -31,3 +33,6 @@ the notes of the version's GitHub Release.
   by hour by the integration.
 - A "Refresh the prices now" button in the configuration.
 - Feature names, texts and documentation in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-som-energia/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-som-energia/releases/tag/v1.0.0
