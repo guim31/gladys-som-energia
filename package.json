@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-som-energia",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Gladys Assistant integration: the indexed electricity prices of the Som Energia cooperative, hour by hour.",
   "type": "module",
   "main": "index.js",
   "scripts": {
