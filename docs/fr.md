@@ -194,8 +194,8 @@ la sollicite peu :
 - une requête pour les prix et une pour la compensation à l'intervalle choisi
   (toutes les heures par défaut) ; chaque réponse couvre les 15 derniers jours et
   demain ;
-- à partir de 14 h (Madrid), toutes les 15 minutes jusqu'à la publication des prix
-  du lendemain ;
+- de 14 h à 23 h (Madrid), toutes les 15 minutes jusqu'à la publication des prix du
+  lendemain, quand ceux du jour sont connus ;
 - après un échec, nouvel essai après 5, 10, 20, 40 puis 60 minutes ; les derniers
   prix connus restent utilisés entre-temps (les prix sont connus un jour à
   l'avance) ;
@@ -222,6 +222,8 @@ Les états ne sont publiés que lorsqu'ils changent, plus un rappel toutes les 6
 
 ## Limites
 
+- Le calendrier du contrat d'énergie suit l'heure de Madrid, Canaries comprises ;
+  après un changement de tarif ou de zone, les prix déjà envoyés restent tels quels.
 - Le terme énergie, hors taxes : ni terme de puissance, ni taxe sur l'électricité,
   ni TVA/IGIC, ni location du compteur.
 - Des prix horaires, tels que Som Energia les publie.

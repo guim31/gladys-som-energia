@@ -194,7 +194,8 @@ Integration nutzt sie sparsam:
 
 - eine Anfrage für die Preise und eine für die Vergütung im gewählten Intervall
   (standardmäßig stündlich); jede Antwort umfasst die letzten 15 Tage und morgen;
-- ab 14 Uhr (Madrid) alle 15 Minuten, bis die Preise für morgen veröffentlicht sind;
+- von 14 bis 23 Uhr (Madrid) alle 15 Minuten, bis die Preise für morgen
+  veröffentlicht sind, sofern die von heute bekannt sind;
 - nach einem Fehler neue Versuche nach 5, 10, 20, 40 und dann 60 Minuten; die
   zuletzt bekannten Preise bleiben in der Zwischenzeit in Gebrauch (die Preise sind
   einen Tag im Voraus bekannt);
@@ -222,6 +223,9 @@ Erinnerung.
 
 ## Einschränkungen
 
+- Der Kalender des Energievertrags folgt der Zeit von Madrid, auch auf den Kanaren;
+  nach einem Wechsel von Tarif oder Gebiet bleiben die schon gesendeten Preise
+  unverändert.
 - Der Energiepreis ohne Steuern: weder Leistungspreis noch Stromsteuer noch
   Mehrwertsteuer/IGIC noch Zählermiete.
 - Stundenpreise, so wie Som Energia sie veröffentlicht.

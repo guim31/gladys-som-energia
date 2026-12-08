@@ -6,8 +6,8 @@
 // refresh policy keeps the load on this free public API as low as the use
 // allows:
 //   - every `refresh_interval` minutes (60 by default);
-//   - every 15 minutes from 14:00 (Madrid) while tomorrow's prices are
-//     missing: Som Energia publishes them in the afternoon, once the day-ahead
+//   - every 15 minutes from 14:00 to 23:00 (Madrid) while today is known
+//     and tomorrow's prices are missing: Som Energia publishes them in the afternoon, once the day-ahead
 //     market is settled, and the scenes and the widget want them soon after;
 //   - after a failure, again after 5, 10, 20, 40 then 60 minutes.
 //
@@ -27,6 +27,8 @@ const DAY = 24 * 60 * MINUTE;
 export const TOMORROW_RETRY_MS = 15 * MINUTE;
 /** Minutes after midnight (Madrid) from which tomorrow's prices are awaited. */
 export const TOMORROW_FROM_MINUTE = 14 * 60;
+/** ...and until 23:00, when the API is asked at the usual interval again. */
+export const TOMORROW_UNTIL_MINUTE = 23 * 60;
 const FAILURE_BACKOFF_MS = [5, 10, 20, 40, 60].map((minutes) => minutes * MINUTE);
 // What the memory keeps: yesterday's last hour still matters at midnight.
 const KEEP_MS = 2 * DAY;
@@ -91,13 +93,14 @@ export function createMarket({ fetch = globalThis.fetch, now = () => Date.now() 
 
   /** Whether a refresh is due at `at`, and why (for the debug log). */
   function dueReason(at, config) {
-    // Another series: no backoff delays it (an empty snapshot until then).
-    if (lastSuccessAt !== null && seriesKey(config) !== fetchedKey) {
-      return 'tariff or zone changed';
-    }
+    // A failure backs off whatever the series, the new one included.
     if (lastAttemptAt !== null && failures > 0) {
       const wait = FAILURE_BACKOFF_MS[Math.min(failures, FAILURE_BACKOFF_MS.length) - 1];
       return at - lastAttemptAt >= wait ? 'retry after a failure' : null;
+    }
+    // Another series: read at once (an empty snapshot until then).
+    if (lastSuccessAt !== null && seriesKey(config) !== fetchedKey) {
+      return 'tariff or zone changed';
     }
     if (lastSuccessAt === null) {
       return 'first refresh';
@@ -107,9 +110,14 @@ export function createMarket({ fetch = globalThis.fetch, now = () => Date.now() 
     }
     const timeZone = zoneTimezone(config.zone);
     const today = marketDay(new Date(at), timeZone);
+    // Only when today is known (an empty zone is not waited for), and not
+    // after 23:00.
+    const minutes = madridMinutes(new Date(at));
     if (
+      slotsOfDay(slots, today, timeZone).length > 0 &&
       slotsOfDay(slots, addDays(today), timeZone).length === 0 &&
-      madridMinutes(new Date(at)) >= TOMORROW_FROM_MINUTE &&
+      minutes >= TOMORROW_FROM_MINUTE &&
+      minutes < TOMORROW_UNTIL_MINUTE &&
       at - lastAttemptAt >= TOMORROW_RETRY_MS
     ) {
       return "waiting for tomorrow's prices";

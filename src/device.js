@@ -48,8 +48,8 @@ export const FEATURE = {
 };
 
 // Display bounds only (the core never applies them): the indexed price of
-// the 2.0TD tariff stays well under 1 €/kWh.
-const PRICE_BOUNDS = { min: 0, max: 1 };
+// the 2.0TD tariff stays well under 1 €/kWh; 2 leaves room for a spike.
+const PRICE_BOUNDS = { min: 0, max: 2 };
 // 25 hours on the day the clocks go back.
 const RANK_BOUNDS = { min: 1, max: 25 };
 const PERIOD_BOUNDS = { min: 1, max: 3 };

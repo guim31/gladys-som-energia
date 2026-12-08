@@ -82,6 +82,7 @@ test('unknown fields fail the action, the scene carries on', async () => {
     before: '7h',
   });
   assert.equal(deadline.success, false);
+  assert.match(deadline.error.fr, /Valeur inconnue pour before : 7h/);
 });
 
 test('the deadline is the next HH:00, even within the hour in progress', async () => {

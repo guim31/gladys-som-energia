@@ -208,10 +208,10 @@ export const MESSAGES = {
    * @param {string} reason technical reason (no secret: a public API)
    */
   refreshFailed: (reason) => ({
-    en: `Som Energia cannot be reached (${reason}). The last known prices stay in use.`,
-    fr: `Som Energia est injoignable (${reason}). Les derniers prix connus restent utilisés.`,
-    de: `Som Energia ist nicht erreichbar (${reason}). Die zuletzt bekannten Preise bleiben in Gebrauch.`,
-    es: `No se puede acceder a Som Energia (${reason}). Se siguen usando los últimos precios conocidos.`,
+    en: `The prices could not be read: ${reason}. The last known prices stay in use.`,
+    fr: `Les prix n'ont pas pu être lus : ${reason}. Les derniers prix connus restent utilisés.`,
+    de: `Die Preise konnten nicht gelesen werden: ${reason}. Die zuletzt bekannten Preise bleiben in Gebrauch.`,
+    es: `No se han podido leer los precios: ${reason}. Se siguen usando los últimos precios conocidos.`,
   }),
 
   /**
@@ -225,6 +225,26 @@ export const MESSAGES = {
     es: `Som Energia indexada ${tariff}, término de energía, sin impuestos`,
   }),
 };
+
+/**
+ * A failed user action: Gladys shows in green what a handler returns and in
+ * red what it raises, with the multi-language message.
+ */
+export class ActionFailure extends Error {
+  /** @param {Record<string, string>} text */
+  constructor(text) {
+    super(text.en);
+    this.message = text;
+  }
+}
+
+/** A scene action field outside the declared choices. */
+export const invalidField = (field, value) => ({
+  en: `Unknown value for ${field}: ${value}`,
+  fr: `Valeur inconnue pour ${field} : ${value}`,
+  de: `Unbekannter Wert für ${field}: ${value}`,
+  es: `Valor desconocido para ${field}: ${value}`,
+});
 
 /**
  * The text of a multi-language object in `language`, English otherwise.

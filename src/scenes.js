@@ -15,6 +15,7 @@
 // hours searched. A deadline too close for the run gives found: false.
 // -----------------------------------------------------------------------------
 
+import { ActionFailure, invalidField } from './i18n.js';
 import { cheapestWindow, roundPrice } from './prices.js';
 import { marketHour, marketTime, zoneTimezone } from './time.js';
 
@@ -74,11 +75,11 @@ export function nextDeadline(at, before, timeZone) {
 export function findCheapestWindow(snapshot, fields) {
   const hours = Number(fields?.hours);
   if (!ACTION_HOURS.includes(hours)) {
-    throw new Error(`Unknown number of hours: ${fields?.hours}`);
+    throw new ActionFailure(invalidField('hours', fields?.hours));
   }
   const before = fields?.before ?? 'any';
   if (!DEADLINES.includes(before)) {
-    throw new Error(`Unknown deadline: ${before}`);
+    throw new ActionFailure(invalidField('before', before));
   }
   const at = snapshot.at;
   const timeZone = zoneTimezone(snapshot.zone);

@@ -16,7 +16,7 @@
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { normalizeConfig } from './config.js';
 import { buildDevice, buildStates, deviceIds } from './device.js';
-import { MESSAGES, TEXT } from './i18n.js';
+import { ActionFailure, MESSAGES, TEXT } from './i18n.js';
 import { createCalendarFeed } from './calendar.js';
 import { createIssueLog } from './issues.js';
 import { createMarket } from './market.js';
@@ -27,18 +27,6 @@ import { eventsForSlot, tomorrowEvent } from './triggers.js';
 import { buildPricesContent, formatPrice, WIDGET } from './widget.js';
 
 const logger = createLogger({ name: 'som-energia' });
-
-/**
- * A failed user action: Gladys shows in green what a handler returns and in
- * red what it raises, with the multi-language message.
- */
-export class ActionFailure extends Error {
-  /** @param {Record<string, string>} text */
-  constructor(text) {
-    super(text.en);
-    this.message = text;
-  }
-}
 
 const MINUTE = 60 * 1000;
 // A value that does not change (the day's average, "tomorrow published") is
@@ -385,7 +373,9 @@ export function createApp(gladys, options = {}) {
     calendar.reset();
     calendarRetryAt = 0;
     await publishDevice();
-    await cycle();
+    // A user's change: read once now, whatever the backoff (a failure is
+    // already reported in the status; the backoff applies afterwards).
+    await cycle({ forceRefresh: true }).catch(() => {});
     refreshWidget();
   });
 

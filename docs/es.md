@@ -192,8 +192,8 @@ la usa poco:
 - una petición para los precios y otra para la compensación con el intervalo
   elegido (cada hora por defecto); cada respuesta cubre los últimos 15 días y
   mañana;
-- desde las 14:00 (Madrid), cada 15 minutos hasta que se publican los precios de
-  mañana;
+- de 14:00 a 23:00 (Madrid), cada 15 minutos hasta que se publican los precios de
+  mañana, si se conocen los de hoy;
 - tras un fallo, nuevos intentos a los 5, 10, 20, 40 y luego 60 minutos; mientras
   tanto se siguen usando los últimos precios conocidos (los precios se conocen con
   un día de antelación);
@@ -220,6 +220,9 @@ Los estados solo se publican cuando cambian, más un recordatorio cada 6 horas.
 
 ## Limitaciones
 
+- El calendario del contrato de energía sigue la hora de Madrid, también en
+  Canarias; tras un cambio de tarifa o de zona, los precios ya enviados se quedan
+  como estaban.
 - El término de energía, sin impuestos: ni término de potencia, ni impuesto
   eléctrico, ni IVA/IGIC, ni alquiler del contador.
 - Precios horarios, tal como los publica Som Energia.

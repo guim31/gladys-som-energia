@@ -184,7 +184,8 @@ use low:
 
 - one request for the prices and one for the compensation at the chosen interval
   (every hour by default); each answer covers the last 15 days and tomorrow;
-- from 14:00 (Madrid), every 15 minutes until tomorrow's prices are published;
+- from 14:00 to 23:00 (Madrid), every 15 minutes until tomorrow's prices are
+  published, when today's are known;
 - after a failure, retries after 5, 10, 20, 40 then 60 minutes; the last known prices
   stay in use meanwhile (prices are known a day ahead);
 - an hour the API stops sending (a `null` at the end of the day) keeps its last
@@ -207,6 +208,8 @@ The states are published only when they change, plus a reminder every 6 hours.
 
 ## Limitations
 
+- The energy contract calendar follows Madrid time, also in the Canary Islands; after
+  a change of tariff or zone, the prices already sent to it stay as they were.
 - The energy term, taxes excluded: neither the power term, nor the electricity tax,
   nor VAT/IGIC, nor the meter rental.
 - Hourly prices, as Som Energia publishes them.

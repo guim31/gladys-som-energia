@@ -144,9 +144,9 @@ test('the "Refresh now" action reads Som Energia and reports what it got', async
   assert.equal(failed.success, false);
   assert.match(
     failed.error.es,
-    /No se puede acceder a Som Energia \(Som Energia unreachable \(ENOTFOUND\)\)/,
+    /No se han podido leer los precios: Som Energia unreachable \(ENOTFOUND\)/,
   );
-  assert.match(failed.error.fr, /Som Energia est injoignable/);
+  assert.match(failed.error.fr, /Les prix n'ont pas pu être lus/);
 });
 
 test('the states refresh on the container timer alone, without onPoll', async (t) => {
@@ -243,4 +243,32 @@ test('a calendar the core refuses is sent again after 15 minutes, not every minu
   assert.equal(calls(), 2);
   // The states go out regardless.
   assert.equal(last(gladys, FEATURE.PRICE_NOW), 0.37962);
+});
+
+test('a changed zone during an outage still backs off', async () => {
+  const world = await createWorld();
+  world.api.down = true;
+  await world.gladys.fake.configUpdated({ zone: 'canarias' });
+  const before = world.api.count();
+  await runFor(world, 4);
+  assert.equal(world.api.count(), before, 'no request every minute');
+  await runFor(world, 1);
+  assert.equal(world.api.count(), before + 1);
+});
+
+test('an empty zone is not polled every 15 minutes in the afternoon', async () => {
+  const world = await createWorld({ at: '2026-12-07T13:00:00Z', config: { zone: 'baleares' } });
+  await runFor(world, 59);
+  assert.equal(world.api.count(), 1);
+  await runFor(world, 1);
+  assert.equal(world.api.count(), 2);
+});
+
+test("tomorrow's prices are no longer awaited every 15 minutes after 23:00", async () => {
+  const world = await createWorld({
+    at: '2026-12-07T22:00:00Z', // 23:00
+    until: '2026-12-07T23:00:00Z',
+  });
+  await runFor(world, 30);
+  assert.equal(world.api.count(), 1);
 });
